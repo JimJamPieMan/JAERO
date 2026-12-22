@@ -85,6 +85,14 @@ QSpectrumDisplay::~QSpectrumDisplay()
     delete fftr;
 }
 
+
+// true when the window this widget lives in is minimised or hidden: nothing on screen to update
+static inline bool displayHidden(const QWidget *w)
+{
+    const QWidget *top = w->window();
+    return !w->isVisible() || (top && top->isMinimized());
+}
+
 void QSpectrumDisplay::setPlottables(double freq_est,double _freq_center,double bandwidth)
 {
     freq_center=_freq_center;
@@ -97,6 +105,8 @@ void QSpectrumDisplay::setPlottables(double freq_est,double _freq_center,double 
     freqmarker_y[0]=0.75*(yAxis->range().upper-yAxis->range().lower)+yAxis->range().lower;
     freqmarker->setData(freqmarker_x, freqmarker_y);
 
+    if(displayHidden(this))return;//display only: nothing to draw while minimised
+
     if(timer.elapsed()>100)
     {
         timer.start();
@@ -106,6 +116,7 @@ void QSpectrumDisplay::setPlottables(double freq_est,double _freq_center,double 
 
 void QSpectrumDisplay::setFFTData(const QVector<double> &data)
 {
+    if(displayHidden(this))return;//display only: skip the spectrum FFT while minimised
     assert(hann_window.size()==data.size());
     for(int i=0;i<data.size();i++)
     {

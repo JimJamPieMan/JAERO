@@ -19,6 +19,10 @@ int main(int argc, char *argv[])
     settingsnameoption.setDefaultValue("");
     cmdparser.addOption(settingsnameoption);
 
+    //start minimised (handy when running many instances; displays are not updated while minimised)
+    QCommandLineOption minimizedoption(QStringList() << "m" << "minimized",QApplication::translate("main", "Start minimized."));
+    cmdparser.addOption(minimizedoption);
+
     cmdparser.process(a);
     settings_name=cmdparser.value(settingsnameoption).trimmed();
     if(settings_name.isEmpty())
@@ -33,7 +37,8 @@ int main(int argc, char *argv[])
     }
 
     MainWindow w;
-    w.show();
+    if(cmdparser.isSet(minimizedoption))w.showMinimized();
+     else w.show();
 
     return a.exec();
 }

@@ -58,7 +58,9 @@ void ZMQAudioReceiver::process()
         //I guess the sleep has to be less then the idle period between messages???
         while(((received = zmq_recv(subscriber,  nullptr, 0, ZMQ_DONTWAIT))<0)&&running)
         {
-            usleep(10000);
+            //sleep until a message arrives (or 100 ms passes so Stop() is still noticed)
+            zmq_pollitem_t item = { subscriber, 0, ZMQ_POLLIN, 0 };
+            zmq_poll(&item, 1, 100);
         }
         if(!running)break;
 

@@ -34,8 +34,17 @@ void QScatterPlot::setDisksize(double disksize)
     graph(0)->setScatterStyle(QCPScatterStyle(QCPScatterStyle::ssDisc, disksize));
 }
 
+
+// true when the window this widget lives in is minimised or hidden: nothing on screen to update
+static inline bool displayHidden(const QWidget *w)
+{
+    const QWidget *top = w->window();
+    return !w->isVisible() || (top && top->isMinimized());
+}
+
 void QScatterPlot::setData(const QVector<cpx_type> &points)
 {    
+    if(displayHidden(this))return;//display only: nothing to draw while minimised
     if(timer.elapsed()<50)return;
     timer.start();
     x.resize(points.size());
