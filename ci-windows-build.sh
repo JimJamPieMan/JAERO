@@ -157,6 +157,8 @@ if [ ! -f platforms/qwindows.dll ]; then echo "Qt platform plugin missing"; exit
 # runtime-loaded voice codec plugin (not visible to ldd)
 cp $MINGW_PREFIX/bin/aeroambe.dll $PWD || true
 cp $MINGW_PREFIX/bin/libmbe.dll $PWD || true
+# libcorrect installs its DLL into lib/, not bin/, so ldd cannot find it on PATH
+cp $MINGW_PREFIX/lib/libcorrect.dll $PWD
 # copy every DLL from the MSYS2 environment that the exe, plugins and Qt plugins need
 for i in 1 2 3; do
   for f in JAERO.exe *.dll */*.dll; do
@@ -168,6 +170,8 @@ for i in 1 2 3; do
   done
 done
 ls *.dll
+# fail the build if anything the exe or its DLLs need is still unresolved
+if ldd JAERO.exe *.dll | grep -iE "not found|=> \?\?\?"; then echo "unresolved DLLs"; exit 1; fi
 echo "copying dlls done"
 #basestation if available
 if [ -f "../../../../basestation/basestation.sqb" ]; then
