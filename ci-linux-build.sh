@@ -252,6 +252,9 @@ cd JAERO
 #rm JAERO
 
 #build for release
+#newer Ubuntu names the library libQCustomPlot.so; JAERO.pro links -lqcustomplot
+QCPDIR=$(dirname "$(find /usr/lib -name 'libQCustomPlot.so' -print -quit 2>/dev/null)" 2>/dev/null)
+if [ -n "$QCPDIR" ] && [ ! -e "$QCPDIR/libqcustomplot.so" ]; then sudo ln -s "$QCPDIR/libQCustomPlot.so" "$QCPDIR/libqcustomplot.so"; fi
 qmake CONFIG-="CI"
 make
 make INSTALL_ROOT=$PWD/${PACKAGE_NAME}_${PACKAGE_VERSION%_*}-1 install

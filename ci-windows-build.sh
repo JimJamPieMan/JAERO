@@ -151,7 +151,9 @@ mkdir release/jaero
 cp release/JAERO.exe release/jaero/
 cd release/jaero
 echo "starting windeployqt"
-"$WINDEPLOYQT" --no-translations --force JAERO.exe
+# ANGLE / software OpenGL are not shipped in UCRT64; skip them so windeployqt does not fail
+"$WINDEPLOYQT" --no-translations --no-angle --no-opengl-sw --force JAERO.exe || echo "windeployqt returned an error, checking result"
+if [ ! -f platforms/qwindows.dll ]; then echo "Qt platform plugin missing"; exit 1; fi
 # runtime-loaded voice codec plugin (not visible to ldd)
 cp $MINGW_PREFIX/bin/aeroambe.dll $PWD || true
 cp $MINGW_PREFIX/bin/libmbe.dll $PWD || true
