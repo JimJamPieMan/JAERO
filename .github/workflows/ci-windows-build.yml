@@ -23,7 +23,7 @@ jobs:
           install: git zip p7zip unzip autoconf libtool wget
           pacboy: >-
             toolchain:p make:p cmake:p qt5-base:p qt5-tools:p qt5-multimedia:p qt5-svg:p
-            libvorbis:p zeromq:p pcre:p libxml2:p cpputest:p
+            libvorbis:p zeromq:p libxml2:p cpputest:p
       # build for windows
       - name: Windows-CI-Build
         if: ${{ matrix.os == 'windows-latest' }}
